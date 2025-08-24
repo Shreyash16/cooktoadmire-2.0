@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CookToAdmire 2.0 - AI Recipe Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #F1FAEE;
+      color: #1D3557;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    header img {
+      width: 120px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Pacifico', cursive;
+      color: #E63946;
+    }
+    textarea {
+      width: 90%;
+      max-width: 500px;
+      height: 100px;
+      padding: 10px;
+      margin: 10px auto;
+      border: 2px solid #2A9D8F;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    select, button {
+      margin: 5px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button {
+      background: #E63946;
+      color: white;
+    }
+    button:hover {
+      background: #d62828;
+    }
+    .response-box {
+      margin-top: 20px;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: left;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .share-buttons {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .share-btn {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: none;
+    }
+    .share-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+    }
+    .twitter { background-color: #1DA1F2; }
+    .facebook { background-color: #1877F2; }
+    .whatsapp { background-color: #25D366; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="assets/logo.png" alt="CookToAdmire 2.0 Logo">
+    <h1>CookToAdmire 2.0</h1>
+    <p>🍳 Your AI-powered food inspiration hub</p>
+  </header>
+
+  <main>
+    <textarea id="ingredients" placeholder="Enter ingredients (e.g. chicken, tomato, garlic)"></textarea>
+    <br>
+    <label for="model">Choose Model:</label>
+    <select id="model">
+      <option value="gpt-3.5-turbo">GPT-3.5</option>
+      <option value="gpt-4">GPT-4</option>
+    </select>
+    <br>
+    <button onclick="generateRecipe()">Generate Recipe</button>
+
+    <div id="response" class="response-box"></div>
+
+    <div class="share-buttons">
+      <button class="share-btn twitter" onclick="shareTwitter()">🐦</button>
+      <button class="share-btn facebook" onclick="shareFacebook()">📘</button>
+      <button class="share-btn whatsapp" onclick="shareWhatsApp()">💬</button>
+    </div>
+
+    <button onclick="printRecipe()">🖨 Print Recipe</button>
+  </main>
+
+  <script>
+    async function generateRecipe() {
+      const ingredients = document.getElementById("ingredients").value;
+      const model = document.getElementById("model").value;
+      if (!ingredients) {
+        alert("Please enter ingredients!");
+        return;
+      }
+
+      document.getElementById("response").innerText = "⏳ Generating recipe...";
+      const res = await fetch("/api/recipe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ingredients, model })
+      });
+      const data = await res.json();
+      document.getElementById("response").innerText = data.recipe || "❌ Error generating recipe.";
+    }
+
+    function getRecipe() {
+      return document.getElementById("response").innerText || "";
+    }
+
+    function shareTwitter() {
+      const recipe = getRecipe();
+      if (!recipe) return alert("Generate a recipe first!");
+      const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent("🍳 CookToAdmire 2.0 Recipe:\n\n" + recipe)}`;
+      window.open(url, "_blank");
+    }
+
+    function shareFacebook() {
+      const recipe = getRecipe();
+      if (!recipe) return alert("Generate a recipe first!");
+      const url = `https://www.facebook.com/sharer/sharer.php?u=&quote=${encodeURIComponent("🍳 CookToAdmire 2.0 Recipe:\n\n" + recipe)}`;
+      window.open(url, "_blank");
+    }
+
+    function shareWhatsApp() {
+      const recipe = getRecipe();
+      if (!recipe) return alert("Generate a recipe first!");
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent("🍳 CookToAdmire 2.0 Recipe:\n\n" + recipe)}`;
+      window.open(url, "_blank");
+    }
+
+    function printRecipe() {
+      const recipe = getRecipe();
+      if (!recipe) return alert("Generate a recipe first!");
+      const printWindow = window.open("", "", "width=600,height=700");
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>CookToAdmire 2.0 Recipe</title>
+            <style>
+              body { font-family: 'Poppins', sans-serif; padding: 20px; background: #F1FAEE; }
+              h1 { color: #E63946; font-family: 'Pacifico', cursive; }
+              pre { white-space: pre-wrap; font-size: 16px; }
+            </style>
+          </head>
+          <body>
+            <h1>🍴 CookToAdmire 2.0 Recipe</h1>
+            <pre>${recipe}</pre>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.print();
+    }
+  </script>
+</body>
+</html>

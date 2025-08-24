@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "api/recipe.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/recipe", "dest": "api/recipe.js" },
+    { "src": "/(.*)", "dest": "index.html" }
+  ]
+}
